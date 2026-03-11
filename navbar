@@ -1,0 +1,124 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import styles from './Navbar.module.css';
+
+const navLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+  { name: 'Services', href: '/services' },
+  { name: 'Portfolio', href: '/portfolio' },
+  { name: 'Blog', href: '/blog' },
+  { name: 'Contact', href: '/contact' },
+];
+
+const colorThemes = {
+  blue: { primary: '#4361ee', secondary: '#3a0ca3', accent: '#7209b7', gradient: 'linear-gradient(135deg, #4361ee 0%, #7209b7 100%)' },
+  purple: { primary: '#7b2cbf', secondary: '#3c096c', accent: '#9d4edd', gradient: 'linear-gradient(135deg, #7b2cbf 0%, #9d4edd 100%)' },
+  green: { primary: '#10b981', secondary: '#059669', accent: '#34d399', gradient: 'linear-gradient(135deg, #10b981 0%, #34d399 100%)' },
+  orange: { primary: '#f97316', secondary: '#ea580c', accent: '#fb923c', gradient: 'linear-gradient(135deg, #f97316 0%, #fb923c 100%)' },
+  pink: { primary: '#ec4899', secondary: '#db2777', accent: '#f472b6', gradient: 'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)' },
+};
+
+export default function Navbar({ theme = 'blue' }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const colors = colorThemes[theme] || colorThemes.blue;
+
+  const toggleMenu = () => {
+    setIsOpen(!isOpen);
+  };
+
+  const closeMenu = () => {
+    setIsOpen(false);
+  };
+
+  const isActive = (href) => {
+    return pathname === href;
+  };
+
+  return (
+    <nav className={styles.navbar} style={{ '--primary-color': colors.primary, '--secondary-color': colors.secondary, '--accent-color': colors.accent,
+'--gradient': colors.gradient }}>
+      <div className={styles.topBar} style={{ background: colors.gradient }}></div>
+
+      <div className={styles.navbarMain}>
+        <div className={styles.container}>
+          <Link href="/" className={styles.logo} onClick={closeMenu}>
+            <div className={styles.logoIcon} style={{ background: colors.gradient }}>
+              <span className={styles.logoIconText}>M</span>
+            </div>
+            <span className={styles.logoText}>MyBrand</span>
+          </Link>
+
+          {/* Desktop Menu */}
+          <div className={`${styles.menu} ${styles.desktopMenu}`}>
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`${styles.link} ${isActive(link.href) ? styles.active : ''}`}
+              >
+                {link.name}
+                {isActive(link.href) && (
+                  <span className={styles.activeIndicator} style={{ background: colors.gradient }}></span>
+                )}
+              </Link>
+            ))}
+            <Link href="/contact" className={styles.ctaButton} style={{ background: colors.gradient }}>
+              Get Started
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className={`${styles.mobileToggle} ${isOpen ? styles.active : ''}`}
+            onClick={toggleMenu}
+            aria-label="Toggle menu"
+            aria-expanded={isOpen}
+          >
+            <span className={styles.bar}></span>
+            <span className={styles.bar}></span>
+            <span className={styles.bar}></span>
+          </button>
+
+          {/* Mobile Menu */}
+          <div className={`${styles.mobileMenu} ${isOpen ? styles.open : ''}`}>
+            <div className={styles.mobileMenuHeader} style={{ background: colors.gradient }}>
+              <span className={styles.mobileMenuTitle}>Menu</span>
+              <button className={styles.mobileClose} onClick={closeMenu}>
+                ✕
+              </button>
+            </div>
+            <div className={styles.mobileMenuContent}>
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`${styles.mobileLink} ${isActive(link.href) ? styles.active : ''}`}
+                  onClick={closeMenu}
+                  style={{ '--link-color': isActive(link.href) ? colors.primary : '#333' }}
+                >
+                  {link.name}
+                  {isActive(link.href) && (
+                    <span className={styles.mobileActiveIcon} style={{ color: colors.primary }}>✓</span>
+                  )}
+                </Link>
+              ))}
+              <Link href="/contact" className={styles.mobileCtaButton} onClick={closeMenu} style={{ background: colors.gradient }}>
+                Get Started →
+              </Link>
+            </div>
+            <div className={styles.mobileSocial}>
+              <a href="#" className={styles.socialIcon} style={{ color: colors.primary }}>f</a>
+              <a href="#" className={styles.socialIcon} style={{ color: colors.secondary }}>t</a>
+              <a href="#" className={styles.socialIcon} style={{ color: colors.accent }}>in</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
